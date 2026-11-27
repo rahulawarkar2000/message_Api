@@ -1,0 +1,12 @@
+services:
+  api:
+    build: .
+    ports: ["3000:3000"]
+    environment:
+      DATABASE_PATH: /data/app.db
+      LOG_LEVEL: info
+      # WEBHOOK_SECRET: change-me-placeholder
+    volumes:
+      - msgdata:/data
+volumes:
+  msgdata:

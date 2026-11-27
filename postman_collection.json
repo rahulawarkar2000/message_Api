@@ -1,0 +1,21 @@
+{
+  "info": { "name": "Messaging Webhook API", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "tenant", "value": "tenant-a" },
+    { "key": "messageId", "value": "" },
+    { "key": "webhookSecret", "value": "change-me-placeholder" }
+  ],
+  "item": [
+    { "name": "Create message", "event": [{ "listen": "test", "script": { "exec": ["pm.collectionVariables.set('messageId', pm.response.json().data.id);"] } }],
+      "request": { "method": "POST", "header": [{ "key": "x-tenant-id", "value": "{{tenant}}" }, { "key": "content-type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/v1/messages",
+        "body": { "mode": "raw", "raw": "{ \"tenantId\":\"tenant-a\", \"conversationId\":\"conv-100\", \"to\":\"+919876543210\", \"text\":\"Your Order has shipped\" }" } } },
+    { "name": "Webhook: DELIVERED", "request": { "method": "POST", "header": [{ "key": "content-type", "value": "application/json" }, { "key": "x-webhook-secret", "value": "{{webhookSecret}}" }],
+        "url": "{{baseUrl}}/api/v1/webhooks/provider",
+        "body": { "mode": "raw", "raw": "{ \"eventId\":\"evt-{{$guid}}\", \"messageId\":\"{{messageId}}\", \"status\":\"DELIVERED\", \"occurredAt\":\"2026-10-16T08:30:00.000Z\" }" } } },
+    { "name": "Get message", "request": { "method": "GET", "header": [{ "key": "x-tenant-id", "value": "{{tenant}}" }], "url": "{{baseUrl}}/api/v1/messages/{{messageId}}" } },
+    { "name": "List conversation", "request": { "method": "GET", "header": [{ "key": "x-tenant-id", "value": "{{tenant}}" }], "url": "{{baseUrl}}/api/v1/conversations/conv-100/messages?limit=20" } },
+    { "name": "Health", "request": { "method": "GET", "url": "{{baseUrl}}/health" } }
+  ]
+}
